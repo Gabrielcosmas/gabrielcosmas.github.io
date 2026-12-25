@@ -56,6 +56,25 @@
   }
   window.addEventListener('scroll', az, {passive: true}); az();
 
+  // sliding orange highlight that follows the cursor
+  document.querySelectorAll('.slide-group').forEach(function(g){
+    var sl = document.createElement('span'); sl.className = 'slider'; g.insertBefore(sl, g.firstChild);
+    var items = g.querySelectorAll('.sg-item'), home = g.querySelector('.sg-home') || items[0];
+    function go(el){
+      if (!el || !el.offsetWidth) { var vis = [].filter.call(items, function(i){ return i.offsetWidth; }); el = vis[vis.length - 1]; }
+      if (!el) return;
+      sl.style.width = el.offsetWidth + 'px'; sl.style.height = el.offsetHeight + 'px';
+      sl.style.transform = 'translate(' + el.offsetLeft + 'px,' + el.offsetTop + 'px)';
+      items.forEach(function(i){ i.classList.toggle('on', i === el); });
+      sl.classList.add('ready');
+    }
+    items.forEach(function(i){ i.addEventListener('pointerenter', function(){ go(i); }); i.addEventListener('focus', function(){ go(i); }); });
+    g.addEventListener('pointerleave', function(){ go(home); });
+    window.addEventListener('resize', function(){ go(home); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ go(home); });
+    setTimeout(function(){ go(home); }, 50);
+  });
+
   // FAQ
   document.querySelectorAll('.q button').forEach(function(b){
     b.addEventListener('click', function(){
